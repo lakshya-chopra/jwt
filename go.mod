@@ -1,4 +1,4 @@
-module github.com/golang-jwt/jwt/v5
+module github.com/lakshya-chopra/jwt
 
 go 1.22.0
 

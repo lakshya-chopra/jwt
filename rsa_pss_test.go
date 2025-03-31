@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/golang-jwt/jwt/v5/test"
+	"github.com/lakshya-chopra/jwt"
+	"github.com/lakshya-chopra/jwt/test"
 )
 
 var rsaPSSTestData = []struct {

@@ -3,7 +3,7 @@ package jwt_test
 import (
 	"testing"
 
-	"github.com/golang-jwt/jwt/v5"
+	"github.com/lakshya-chopra/jwt"
 )
 
 func TestToken_SigningString(t1 *testing.T) {

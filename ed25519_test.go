@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/golang-jwt/jwt/v5"
+	"github.com/lakshya-chopra/jwt"
 )
 
 var ed25519TestData = []struct {

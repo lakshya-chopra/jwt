@@ -34,7 +34,7 @@ func (m *SigningMethodCircl) Alg() string {
 	return m.scheme.Name()
 }
 
-func (m *SigningMethodCircl) Sign(signingString string, key byte[]) ([]byte, error) {
+func (m *SigningMethodCircl) Sign(signingString string, key []byte) ([]byte, error) {
 	privKey, ok := m.scheme.UnmarshalBinaryPrivateKey(key)
 	if !ok {
 		return nil, errors.New("invalid private key type")

@@ -1,10 +1,10 @@
 package jwt
 
 import (
-	"crypto"
+	// "crypto"
 	"encoding/base64"
 	"encoding/json"
-	circlSign "github.com/cloudflare/circl/sign"
+	// circlSign "github.com/cloudflare/circl/sign"
 )
 
 // Keyfunc will be used by the Parse methods as a callback function to supply

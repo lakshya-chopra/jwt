@@ -24,16 +24,16 @@ func ParsePrivateKeyFromPem(key []byte) (any, error) {
 	}
 
 	/* PKCS#1 outdated */
-	if key, err := x509.ParsePKCS1PrivateKey(key); err == nil {
+	if key, err := x509.ParsePKCS1PrivateKey(block.Bytes); err == nil {
 		return key, nil
 	}
 
-	if key, err := x509.ParseECPrivateKey(key); err == nil {
+	if key, err := x509.ParseECPrivateKey(block.Bytes); err == nil {
 		return key, nil
 	}
 
 	/* PKCS#8 is the general method */
-	if key, err := x509.ParsePKCS8PrivateKey(key); err == nil {
+	if key, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
 		switch key := key.(type) {
 		case *rsa.PrivateKey, *ecdsa.PrivateKey, ed25519.PrivateKey, circlSign.PrivateKey:
 			return key, nil

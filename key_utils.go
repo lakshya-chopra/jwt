@@ -52,7 +52,7 @@ func ParsePublicKeyFromPem(key []byte) (any, error) {
 	}
 
 	/* unsure about PKIX for PQ keys yet */
-	if key, err := x509.ParsePKIXPublicKey(key); err == nil {
+	if key, err := x509.ParsePKIXPublicKey(block.Bytes); err == nil {
 		switch key := key.(type) {
 		case *rsa.PublicKey, *ecdsa.PublicKey, ed25519.PublicKey, circlSign.PublicKey:
 			return key, nil
@@ -60,7 +60,7 @@ func ParsePublicKeyFromPem(key []byte) (any, error) {
 	}
 
 	/*if the pub key is stored in an x509 certificate*/
-	if cert, err := x509.ParseCertificate(key); err == nil {
+	if cert, err := x509.ParseCertificate(block.Bytes); err == nil {
 		return cert.PublicKey, nil
 	}
 

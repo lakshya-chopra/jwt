@@ -1,13 +1,10 @@
 package jwt
 
 import (
-	"crypto"
-	"crypto/rand"
 	"errors"
 
 	"github.com/cloudflare/circl/sign"
 	"github.com/cloudflare/circl/sign/schemes"
-	"golang.org/x/tools/go/analysis/passes/unmarshal"
 )
 
 var (
@@ -34,27 +31,48 @@ func (m *SigningMethodCircl) Alg() string {
 	return m.scheme.Name()
 }
 
-func (m *SigningMethodCircl) Sign(signingString string, key []byte) ([]byte, error) {
-	privKey, ok := m.scheme.UnmarshalBinaryPrivateKey(key)
+func (m *SigningMethodCircl) Sign(signingString string, key interface{}) ([]byte, error) {
+
+	// var keyBytes []byte
+	// switch k := key.(type) {
+	// case []byte:
+	// 	keyBytes = k
+	// case string:
+	// 	keyBytes = []byte(k)
+	// case *dilithium.PrivateKey:
+	// 	keyBytes = k.Bytes() // Extract private key bytes
+	// default:
+	// 	return nil, errors.New("invalid private key type")
+	// }
+
+	// privKey, ok := m.scheme.UnmarshalBinaryPrivateKey(keyBytes)
+	// if !ok {
+	// 	return nil, errors.New("invalid private key type")
+	// }
+
+	privKey, ok := key.(sign.PrivateKey)
 	if !ok {
 		return nil, errors.New("invalid private key type")
 	}
 
 	sig := m.scheme.Sign(privKey, []byte(signingString), nil)
-	if err != nil {
-		return nil, err
-	}
 	return sig, nil
 }
 
 // Verify checks the signature using the selected scheme
-func (m *SigningMethodCircl) Verify(signingString string, sig []byte, key byte[]) error {
-	pubKey, ok := m.scheme.UnmarshalBinaryPublicKey(key)
+func (m *SigningMethodCircl) Verify(signingString string, sig []byte, key interface{}) error {
+	// pubKey, ok := m.scheme.UnmarshalBinaryPublicKey(key)
+	// if !ok {
+	// 	return errors.New("invalid public key type")
+	// }
+
+	pubKey, ok := key.(sign.PublicKey)
+
 	if !ok {
-		return errors.New("invalid public key type")
+		return errors.New("invalid private key type")
 	}
 
-	if !m.scheme.Verify(pubKey, []byte(signingString), sig) {
+	if !m.scheme.Verify(pubKey, []byte(signingString), sig, nil) {
 		return ErrCirclVerification
 	}
 	return nil

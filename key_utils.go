@@ -5,9 +5,13 @@ import (
 	"crypto/ed25519"
 	"crypto/rsa"
 	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/asn1"
 	"encoding/pem"
 	"errors"
+	"fmt"
 
+	circlPki "github.com/cloudflare/circl/pki"
 	circlSign "github.com/cloudflare/circl/sign"
 	"github.com/cloudflare/circl/sign/schemes"
 )
@@ -15,6 +19,12 @@ import (
 var (
 	ErrUnsupportedKeyType = errors.New("unsupported key type")
 )
+
+type pkcs8 struct {
+	Version    int
+	Algo       pkix.AlgorithmIdentifier
+	PrivateKey []byte
+}
 
 func ParsePrivateKeyFromPem(key []byte, circlType bool, schemeName string) (any, error) {
 
@@ -43,20 +53,45 @@ func ParsePrivateKeyFromPem(key []byte, circlType bool, schemeName string) (any,
 		}
 	} else {
 
-		if schemeName != "" {
+		// if schemeName != "" {
 
-			scheme := schemes.ByName(schemeName)
+		// 	scheme := schemes.ByName(schemeName)
 
-			circlPriv, err := scheme.UnmarshalBinaryPrivateKey(block.Bytes)
-			if err == nil {
-				return circlPriv, nil
-			}
+		// 	circlPriv, err := scheme.UnmarshalBinaryPrivateKey(block.Bytes)
+		// 	if err == nil {
+		// 		return circlPriv, nil
+		// 	}
 
-			return nil, errors.New("failed to parse Circl private key")
+		// 	return nil, errors.New("failed to parse Circl private key")
 
-		} else {
-			return nil, errors.New("pass scheme name")
+		// } else {
+		// 	return nil, errors.New("pass scheme name")
+		// }
+
+		var privKey pkcs8
+		if _, err := asn1.Unmarshal(block.Bytes, &privKey); err != nil {
+			return nil, err
 		}
+
+		scheme := circlPki.SchemeByOid(privKey.Algo.Algorithm)
+		if scheme == nil {
+			return nil, fmt.Errorf("x509: PKCS#8 wrapping contained private key with unknown algorithm: %v", privKey.Algo.Algorithm)
+		}
+		if l := len(privKey.Algo.Parameters.FullBytes); l != 0 {
+			return nil, fmt.Errorf("x509: invalid %s private key parameters", scheme.Name())
+		}
+		var packedSk []byte
+		if _, err := asn1.Unmarshal(privKey.PrivateKey, &packedSk); err != nil {
+			return nil, fmt.Errorf("x509: invalid %s private key: %v", scheme.Name(), err)
+		}
+		sk, err := scheme.UnmarshalBinaryPrivateKey(packedSk)
+		if err != nil {
+			return nil, fmt.Errorf("x509: invalid %s private key: %v", scheme.Name(), err)
+		}
+
+		fmt.Println("parsed")
+
+		return sk, nil
 	}
 
 	return nil, ErrUnsupportedKeyType
